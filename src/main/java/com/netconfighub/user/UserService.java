@@ -29,9 +29,11 @@ public class UserService {
     public UserResponse changeRole(Long id, UserRole role) {
         UserAccount user = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User " + id + " was not found"));
-        if (user.getRole() == UserRole.ADMIN && role != UserRole.ADMIN
-                && repository.countByRole(UserRole.ADMIN) == 1) {
-            throw new IllegalArgumentException("At least one administrator must remain");
+        if (user.getRole() == UserRole.ADMIN && role != UserRole.ADMIN) {
+            repository.lockUsersByRole(UserRole.ADMIN);
+            if (repository.countByRole(UserRole.ADMIN) == 1) {
+                throw new IllegalArgumentException("At least one administrator must remain");
+            }
         }
         user.changeRole(role);
         auditLogs.record("USER_ROLE_CHANGED", "USER", id.toString(),

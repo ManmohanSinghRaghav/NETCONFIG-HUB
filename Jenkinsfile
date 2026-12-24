@@ -19,7 +19,7 @@ pipeline {
         stage('Build Container') {
             when { branch 'main' }
             steps {
-                sh 'docker build -t "$IMAGE_NAME:$GIT_COMMIT" .'
+                sh 'docker build -t "$IMAGE_NAME:$GIT_COMMIT" -t "$IMAGE_NAME:latest" .'
             }
         }
         stage('Publish Container') {
@@ -31,7 +31,9 @@ pipeline {
                         echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY_URL" \
                           --username "$REGISTRY_USER" --password-stdin
                         docker tag "$IMAGE_NAME:$GIT_COMMIT" "$REGISTRY_URL/$IMAGE_NAME:$GIT_COMMIT"
+                        docker tag "$IMAGE_NAME:latest" "$REGISTRY_URL/$IMAGE_NAME:latest"
                         docker push "$REGISTRY_URL/$IMAGE_NAME:$GIT_COMMIT"
+                        docker push "$REGISTRY_URL/$IMAGE_NAME:latest"
                     '''
                 }
             }

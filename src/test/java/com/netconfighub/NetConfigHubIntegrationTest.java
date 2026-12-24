@@ -108,13 +108,16 @@ class NetConfigHubIntegrationTest {
         JsonNode userList = objectMapper.readTree(usersResult.getResponse().getContentAsString())
                 .path("content");
         long operatorId = -1;
+        long administratorId = -1;
         for (JsonNode user : userList) {
             if ("integration-operator".equals(user.path("username").asText())) {
                 operatorId = user.path("id").asLong();
-                break;
+            } else if ("integration-admin".equals(user.path("username").asText())) {
+                administratorId = user.path("id").asLong();
             }
         }
         org.assertj.core.api.Assertions.assertThat(operatorId).isPositive();
+        org.assertj.core.api.Assertions.assertThat(administratorId).isPositive();
         mockMvc.perform(put("/api/v1/users/{id}/role", operatorId)
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -185,8 +188,24 @@ class NetConfigHubIntegrationTest {
         org.assertj.core.api.Assertions.assertThat(versionList).hasSize(3);
         org.assertj.core.api.Assertions.assertThat(versionList.get(0).path("versionNumber").asInt()).isEqualTo(3);
 
+        mockMvc.perform(put("/api/v1/users/{id}/role", operatorId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"role\":\"ADMIN\"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/api/v1/users/{id}/role", administratorId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"role\":\"VIEWER\"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/api/v1/users/{id}/role", operatorId)
+                        .header("Authorization", "Bearer " + operatorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"role\":\"VIEWER\"}"))
+                .andExpect(status().isBadRequest());
+
         mockMvc.perform(get("/api/v1/audit-logs")
-                        .header("Authorization", "Bearer " + adminToken))
+                        .header("Authorization", "Bearer " + operatorToken))
                 .andExpect(status().isOk());
     }
 }
