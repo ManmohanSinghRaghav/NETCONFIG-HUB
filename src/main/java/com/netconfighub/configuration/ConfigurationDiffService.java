@@ -1,6 +1,8 @@
 package com.netconfighub.configuration;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import com.netconfighub.common.InvalidConfigurationException;
@@ -28,8 +30,11 @@ public class ConfigurationDiffService {
             throw new InvalidConfigurationException("Configuration diff currently supports JSON versions only");
         }
         try {
-            JsonNode left = objectMapper.readTree(from.configurationContent());
-            JsonNode right = objectMapper.readTree(to.configurationContent());
+            var strictReader = objectMapper.reader()
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .with(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+            JsonNode left = strictReader.readTree(from.configurationContent());
+            JsonNode right = strictReader.readTree(to.configurationContent());
             List<ConfigurationDifference> differences = new ArrayList<>();
             compareNodes("", left, right, differences);
             return differences;

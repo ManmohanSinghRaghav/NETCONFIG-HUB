@@ -1,0 +1,41 @@
+replicaCount: 1
+
+image:
+  repository: netconfig-hub
+  tag: latest
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 8080
+
+database:
+  url: jdbc:postgresql://postgres:5432/netconfig
+
+secret:
+  existingSecret: netconfig-hub-credentials
+  databaseUsername: ""
+  databasePassword: ""
+  jwtSecret: ""
+  initialAdminUsername: ""
+  initialAdminEmail: ""
+  initialAdminPassword: ""
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: netconfig.example.com
+  tls: []
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

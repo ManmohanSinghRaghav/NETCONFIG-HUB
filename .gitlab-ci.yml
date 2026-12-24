@@ -30,6 +30,12 @@ compile:
 test:
   image: maven:3.9.9-eclipse-temurin-21
   stage: test
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   script:
     - mvn $MAVEN_CLI_OPTS test
   artifacts:
@@ -40,6 +46,12 @@ test:
 coverage:
   image: maven:3.9.9-eclipse-temurin-21
   stage: coverage
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   script:
     - mvn $MAVEN_CLI_OPTS verify
   artifacts:

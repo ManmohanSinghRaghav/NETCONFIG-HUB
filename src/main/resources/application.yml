@@ -1,6 +1,10 @@
 spring:
   application:
     name: netconfig-hub
+  data:
+    web:
+      pageable:
+        max-page-size: 100
   datasource:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
@@ -18,6 +22,11 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
 
 management:
   endpoints:

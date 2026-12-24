@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.netconfighub.common.DuplicateResourceException;
+import com.netconfighub.audit.AuditLogService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,6 +18,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class DeviceServiceTest {
     @Mock
     private DeviceRepository repository;
+
+    @Mock
+    private AuditLogService auditLogs;
 
     @InjectMocks
     private DeviceService service;

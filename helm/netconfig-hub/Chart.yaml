@@ -1,0 +1,6 @@
+apiVersion: v2
+name: netconfig-hub
+description: NetConfig Hub network configuration management API
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
