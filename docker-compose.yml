@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17.5
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-netconfig}
+      POSTGRES_USER: ${POSTGRES_USER:-netconfig}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    build: .
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-netconfig}
+      DATABASE_USERNAME: ${POSTGRES_USER:-netconfig}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres-data:

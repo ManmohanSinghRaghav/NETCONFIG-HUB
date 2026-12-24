@@ -1,0 +1,85 @@
+stages:
+  - validate
+  - compile
+  - test
+  - coverage
+  - package
+  - docker-build
+  - docker-publish
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --no-transfer-progress"
+
+cache:
+  paths:
+    - .m2/repository
+
+validate:
+  image: maven:3.9.9-eclipse-temurin-21
+  stage: validate
+  script:
+    - mvn $MAVEN_CLI_OPTS validate
+
+compile:
+  image: maven:3.9.9-eclipse-temurin-21
+  stage: compile
+  script:
+    - mvn $MAVEN_CLI_OPTS -DskipTests compile
+
+test:
+  image: maven:3.9.9-eclipse-temurin-21
+  stage: test
+  script:
+    - mvn $MAVEN_CLI_OPTS test
+  artifacts:
+    when: always
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
+coverage:
+  image: maven:3.9.9-eclipse-temurin-21
+  stage: coverage
+  script:
+    - mvn $MAVEN_CLI_OPTS verify
+  artifacts:
+    paths:
+      - target/site/jacoco/
+
+package:
+  image: maven:3.9.9-eclipse-temurin-21
+  stage: package
+  script:
+    - mvn $MAVEN_CLI_OPTS -DskipTests package
+  artifacts:
+    paths:
+      - target/*.jar
+
+docker-build:
+  image: docker:27.5.1-cli
+  stage: docker-build
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: /certs
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+
+docker-publish:
+  image: docker:27.5.1-cli
+  stage: docker-publish
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: /certs
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
