@@ -140,7 +140,7 @@ mvn test
 mvn verify
 ```
 
-Unit tests cover device IP/duplicate validation, registration password hashing, nested and array JSON diffs, null/added/removed values, and rollback version monotonicity. A Testcontainers integration test exercises PostgreSQL migrations, authentication/RBAC, configuration history, diff, rollback, and audit reads. `mvn verify` writes JaCoCo output to `target/site/jacoco/`; current line coverage is 77.3%, below the aspirational 85% project goal.
+Unit tests cover device IP/duplicate validation, registration password hashing, nested and array JSON diffs, null/added/removed values, and rollback version monotonicity. A Testcontainers integration test exercises PostgreSQL migrations, authentication/RBAC, configuration history, diff, rollback, and audit reads. `mvn verify` writes JaCoCo output to `target/site/jacoco/`; current line coverage is 78.3%, below the aspirational 85% project goal.
 
 ## Delivery
 
