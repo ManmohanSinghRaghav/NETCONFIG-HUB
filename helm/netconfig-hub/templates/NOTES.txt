@@ -1,0 +1,5 @@
+NetConfig Hub is configured for an external PostgreSQL database.
+
+The referenced Kubernetes Secret is {{ .Values.secret.existingSecret | default (printf "%s-credentials" .Release.Name) }}.
+Create it with database credentials, a JWT signing key of at least 32 bytes, and initial administrator credentials before the pods start.
+The chart's default image tag is `latest`; production deployments should set an immutable tag.
